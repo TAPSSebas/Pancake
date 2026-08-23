@@ -1,0 +1,9 @@
+services:
+  eink-server:
+    build: .
+    container_name: eink-server
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

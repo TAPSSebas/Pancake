@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>E-Ink Display Uploader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 40px auto; text-align: center; padding: 0 16px; }
+    img { max-width: 100%; border: 1px solid #ccc; margin-top: 20px; }
+    input[type=file] { margin: 20px 0; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>E-Ink Display Uploader</h1>
+  <p>Upload any image. It'll be resized and dithered to black/white/red, ready for your display.</p>
+
+  <form id="uploadForm">
+    <input type="file" name="image" accept="image/*" required>
+    <br>
+    <button type="submit">Upload to Display</button>
+  </form>
+  <p id="status"></p>
+
+  {% if has_image %}
+    <h2>Current preview</h2>
+    <img id="preview" src="/preview.png?v=0">
+  {% else %}
+    <p>No image uploaded yet.</p>
+  {% endif %}
+
+  <script>
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('status');
+      status.textContent = 'Uploading...';
+      const formData = new FormData(e.target);
+      const res = await fetch('/upload', { method: 'POST', body: formData });
+      if (res.ok) {
+        status.textContent = 'Uploaded! The display will pick it up on its next refresh.';
+        let img = document.getElementById('preview');
+        if (!img) {
+          img = document.createElement('img');
+          img.id = 'preview';
+          document.body.appendChild(img);
+        }
+        img.src = '/preview.png?v=' + Date.now();
+      } else {
+        status.textContent = 'Upload failed.';
+      }
+    });
+  </script>
+</body>
+</html>
